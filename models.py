@@ -3,7 +3,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, String, ForeignKey, Float, Text
 from typing import List, Optional
 from datetime import datetime
-from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
 
@@ -20,15 +19,6 @@ class User(db.Model):
     is_deleted: Mapped[bool] = mapped_column(default=False)
 
     bookings: Mapped[List['Booking']] = relationship('Booking', back_populates='user')
-
-    def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
-    
-    def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
-
-    def get_id(self):
-        return str(self.id)
 
 
 
