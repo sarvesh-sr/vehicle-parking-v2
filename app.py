@@ -20,6 +20,18 @@ def home():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
+
+        # add admin credentials if not exists
+        result = db.session.scalar(db.select(User).where(User.is_admin == True))
+        if result is None:
+            admin = User(
+                name='Admin',
+                email=os.getenv('ADMIN_EMAIL', 'admin@vp.com'),
+                is_admin=True
+            )
+            admin.set_password(os.getenv('ADMIN_PASSWORD', 'admin123'))
+            db.session.add(admin)
+            db.session.commit()
         
         
     app.run(debug=True)
