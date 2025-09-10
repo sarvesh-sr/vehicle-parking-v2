@@ -19,11 +19,12 @@ A web application that helps users find and reserve parking spots in advance, el
 2. Manage parking lots and parking spots
 3. Handle bookings and payments
 
-## Tech Stack
+## Planned Tech Stack
 
-- HTML
+- HTML, CSS
 - Bootstrap
+- Vue
 - Flask
 - SQLite
 - SQLAlchemy
-- Flask-Login
+- Redis
