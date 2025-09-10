@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify
+from flask_jwt_extended import create_access_token, JWTManager
 from dotenv import load_dotenv
 import os
 
@@ -9,15 +10,28 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///parking.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'secretKey')
 
+jwt = JWTManager(app)
 
 from models import *
 db.init_app(app)
 
-@app.route("/")
-def home():
-    return "hello"
+@app.route('/api/login', methods=['POST'])
+def login_user():
+    data = request.get_json()
+    
+    email = data.get('email')
+    password = data.get('password')
 
-@app.route('/register', methods=['POST'])
+    user = db.session.scalar(db.select(User).where(User.email == email))
+
+    if user and user.check_password(password):
+        access_token = create_access_token(identity=str(user.id))
+        return jsonify(access_token=access_token), 200
+
+    return jsonify({"message": "Invalid credentials"}), 401
+
+
+@app.route('/api/register', methods=['POST'])
 def register_user():
     data = request.get_json()
 
