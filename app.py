@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-from flask_jwt_extended import create_access_token, JWTManager
+from flask_jwt_extended import create_access_token, JWTManager, get_jwt_identity, jwt_required
 from dotenv import load_dotenv
 import os
 
@@ -51,6 +51,21 @@ def register_user():
     db.session.commit()
 
     return jsonify({'message': 'User created successfully'}), 201
+
+
+@app.route("/profile")
+@jwt_required()
+def profile():
+    uid = get_jwt_identity()
+    user = db.session.scalar(db.select(User).where(User.id == int(uid)))
+
+    return jsonify({
+        'id': user.id,
+        'name': user.name,
+        'email': user.email,
+        'mobile': user.mobile,
+        'vehicle_number': user.vehicle_number
+    }), 200
 
 
 if __name__ == '__main__':
