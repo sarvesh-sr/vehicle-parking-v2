@@ -5,8 +5,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from typing import List, Optional
 from decimal import Decimal
 from datetime import datetime, timezone
+from extensions import db
 
-db = SQLAlchemy()
 
 class BaseModel(db.Model):
     __abstract__ = True
