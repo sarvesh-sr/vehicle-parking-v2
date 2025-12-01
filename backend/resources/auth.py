@@ -34,7 +34,8 @@ class UserLogin(Resource):
 
         if user and user.check_password(password):
             access_token = create_access_token(identity=str(user.id))
-            return {'access_token': access_token}, 200
+            role = 'admin' if user.is_admin else 'user'
+            return {'access_token': access_token, 'role': role}, 200
 
         return {"message": "Invalid credentials"}, 401
 
