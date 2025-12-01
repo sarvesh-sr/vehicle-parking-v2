@@ -1,0 +1,51 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<h1>Edit Parking Lot</h1>
+
+<form method="POST">
+  <div>
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" value="{{ parking_lot.name }}">
+  </div>
+  <div>
+    <label for="location">Location:</label>
+    <input type="text" id="location" name="location" value="{{ parking_lot.location }}">
+  </div>
+  <div>
+    <label for="pin_code">PIN Code:</label>
+    <input type="text" id="pin_code" name="pin_code" value="{{ parking_lot.pin_code }}">
+  </div>
+  <div>
+    <label for="capacity">Maximum Spots:</label>
+    <input type="number" id="capacity" name="capacity" value="{{ parking_lot.capacity }}">
+  </div>
+  <div>
+    <label for="hourly_rate">Hourly Rate:</label>
+    <input type="number" id="hourly_rate" name="hourly_rate" value="{{ parking_lot.hourly_rate }}">
+  </div>
+  
+  <button type="submit">Save Changes</button>
+</form>
+
+<form action="{{ url_for('delete_parking', lot_id=parking_lot.id)}}" method="POST">
+  <button type="submit" style="color: red;">Delete Parking Lot</button>
+</form>
+
+{% endblock %}
+
+{% block styles %}
+
+form {
+  display: flex;
+  flex-direction: column; 
+  gap: 10px;
+}
+
+form button {
+  width: auto;
+  align-self: start;
+}
+
+{% endblock %}

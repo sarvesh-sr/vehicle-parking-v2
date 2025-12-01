@@ -12,8 +12,13 @@ const handleLogout = () => {
 
 <template>
   <div>
-    <h1>Admin Dashboard</h1>
-    <p>Welcome, Admin!</p>
-    <button @click="handleLogout">Logout</button>
+    <nav>
+      <router-link to="/admin">Dashboard</router-link> | 
+      <router-link to="/admin/parking">Parking</router-link> | 
+      <router-link to="/admin/users">Users</router-link> | 
+      <router-link to="/admin/profile">Profile</router-link> | 
+      <button @click="handleLogout">Logout</button>
+    </nav>
+    <p>This is admin dashboard.</p>
   </div>
 </template>

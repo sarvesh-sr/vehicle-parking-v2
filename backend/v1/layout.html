@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    nav {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    nav, a {
+      font-size: 18px;
+      text-decoration: none;
+    }
+
+    {% block styles %}
+    {% endblock %}
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav>
+      <a href="{{ url_for('admin') }}">Home</a> <b>||</b>
+      <a href="{{ url_for('manage_users') }}">Users</a> <b>||</b>
+      <a href="{{ url_for('manage_parking') }}">Parking Lot</a> <b>||</b>
+      <a href="{{ url_for('manage_bookings') }}">Bookings</a> <b>||</b>
+      <a href="{{ url_for('admin_profile') }}">Profile</a> <b>||</b>
+      <a href="/logout">Logout</a>
+    </nav>
+    <hr>
+  </header>
+
+  {% block content %}
+  {% endblock %}
+</body>
+
+</html>

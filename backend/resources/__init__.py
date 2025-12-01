@@ -2,7 +2,7 @@ from flask import Blueprint
 from flask_restful import Api
 from .parking import ParkingLotList, ParkingLotDetail
 from .auth import UserLogin, UserRegister, UserProfile
-from .users import UserList
+from .users import UserList, UserDetail
 
 api_bp = Blueprint('api', __name__)
 
@@ -15,6 +15,7 @@ api.add_resource(UserProfile, '/profile')
 
 # Admin: Users endpoint
 api.add_resource(UserList, '/users')
+api.add_resource(UserDetail, '/users/<int:user_id>')
 
 # Parking Lot endpoints
 api.add_resource(ParkingLotList, '/parking-lots')
