@@ -3,6 +3,16 @@ from flask_restful import Resource
 from extensions import db
 from models import User
 from flask_jwt_extended import jwt_required
+import re
+
+
+def validate_email(email):
+    if not email or not email.strip():
+        return False, "Email is required"
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, email):
+        return False, "Invalid email format"
+    return True, ""
 
 # get all users for admin dashboard
 class UserList(Resource):
@@ -50,18 +60,48 @@ class UserDetail(Resource):
     
     @jwt_required()
     def put(self, user_id):
-        user = db.session.scalar(db.select(User).where(User.id == user_id, User.is_deleted == False))
-        if not user:
-            return {"message": "User not found"}, 404
-        
-        data = request.get_json()
-        user.name = data.get('name', user.name)
-        user.email = data.get('email', user.email)
-        user.mobile = data.get('mobile', user.mobile)
-        user.vehicle_number = data.get('vehicle_number', user.vehicle_number)
-        
-        db.session.commit()
-        return {"message": "User updated successfully"}, 200
+        try:
+            user = db.session.scalar(db.select(User).where(User.id == user_id, User.is_deleted == False))
+            if not user:
+                return {"message": "User not found"}, 404
+            
+            data = request.get_json()
+            if not data:
+                return {"message": "No data provided"}, 400
+            
+            if 'email' in data:
+                is_valid, error_msg = validate_email(data['email'])
+                if not is_valid:
+                    return {"message": error_msg}, 400
+                    
+                existing_user = db.session.scalar(
+                    db.select(User).where(User.email == data['email'].strip().lower(), User.id != user_id)
+                )
+                if existing_user:
+                    return {"message": "Email already in use"}, 409
+                user.email = data['email'].strip().lower()
+            
+            if 'name' in data:
+                if not data['name'] or len(data['name'].strip()) < 2:
+                    return {"message": "Name must be at least 2 characters"}, 400
+                user.name = data['name'].strip()
+            
+            if 'mobile' in data:
+                if data['mobile'] and not re.match(r'^[6-9]\\d{9}$', str(data['mobile']).strip()):
+                    return {"message": "Invalid mobile number"}, 400
+                user.mobile = data['mobile'].strip() if data['mobile'] else None
+            
+            if 'vehicle_number' in data:
+                vehicle_number = data['vehicle_number'].strip().upper() if data['vehicle_number'] else None
+                if vehicle_number and not re.match(r'^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$', vehicle_number):
+                    return {"message": "Invalid vehicle number format"}, 400
+                user.vehicle_number = vehicle_number
+            
+            db.session.commit()
+            return {"message": "User updated successfully"}, 200
+        except Exception as e:
+            db.session.rollback()
+            return {"message": "Update failed. Please try again."}, 500
     
     @jwt_required()
     def delete(self, user_id):

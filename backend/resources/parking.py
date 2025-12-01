@@ -29,29 +29,76 @@ class ParkingLotList(Resource):
     
     @jwt_required()
     def post(self):
-        data = request.get_json()
+        try:
+            data = request.get_json()
+            
+            if not data:
+                return {"message": "No data provided"}, 400
+            
+            # Validate required fields
+            required_fields = ['name', 'location', 'pin_code', 'capacity', 'hourly_rate']
+            for field in required_fields:
+                if field not in data:
+                    return {"message": f"{field} is required"}, 400
+            
+            # Validate name
+            if not data['name'] or len(data['name'].strip()) < 2:
+                return {"message": "Parking lot name must be at least 2 characters"}, 400
+            if len(data['name'].strip()) > 100:
+                return {"message": "Parking lot name must be less than 100 characters"}, 400
+            
+            # Validate location
+            if not data['location'] or len(data['location'].strip()) < 2:
+                return {"message": "Location must be at least 2 characters"}, 400
+            
+            # Validate pin code
+            if not str(data['pin_code']).strip().isdigit() or len(str(data['pin_code']).strip()) != 6:
+                return {"message": "PIN code must be 6 digits"}, 400
+            
+            # Validate capacity
+            try:
+                capacity = int(data['capacity'])
+                if capacity <= 0:
+                    return {"message": "Capacity must be greater than 0"}, 400
+                if capacity > 1000:
+                    return {"message": "Capacity cannot exceed 1000 spots"}, 400
+            except (ValueError, TypeError):
+                return {"message": "Invalid capacity value"}, 400
+            
+            # Validate hourly rate
+            try:
+                hourly_rate = float(data['hourly_rate'])
+                if hourly_rate <= 0:
+                    return {"message": "Hourly rate must be greater than 0"}, 400
+                if hourly_rate > 10000:
+                    return {"message": "Hourly rate seems unreasonably high"}, 400
+            except (ValueError, TypeError):
+                return {"message": "Invalid hourly rate value"}, 400
 
-        new_lot = ParkingLot(
-            name=data['name'],
-            location=data['location'],
-            pin_code=data['pin_code'],
-            capacity=data['capacity'],
-            hourly_rate=data['hourly_rate']
-        )
-        db.session.add(new_lot)
-        db.session.flush()  # get id of new lot to create spots
-
-        # Create spots
-        for i in range(1, data['capacity'] + 1):
-            spot = ParkingSpot(
-                lot_id=new_lot.id,
-                spot_number=i,
-                status=0
+            new_lot = ParkingLot(
+                name=data['name'].strip(),
+                location=data['location'].strip(),
+                pin_code=str(data['pin_code']).strip(),
+                capacity=capacity,
+                hourly_rate=hourly_rate
             )
-            db.session.add(spot)
+            db.session.add(new_lot)
+            db.session.flush()  # get id of new lot to create spots
 
-        db.session.commit()
-        return {"message": "Parking lot created successfully.", "id": new_lot.id}, 201
+            # Create spots
+            for i in range(1, capacity + 1):
+                spot = ParkingSpot(
+                    lot_id=new_lot.id,
+                    spot_number=i,
+                    status=0
+                )
+                db.session.add(spot)
+
+            db.session.commit()
+            return {"message": "Parking lot created successfully.", "id": new_lot.id}, 201
+        except Exception as e:
+            db.session.rollback()
+            return {"message": "Failed to create parking lot. Please try again."}, 500
 
 
 # get a specific parking lot
@@ -112,34 +159,78 @@ class ParkingLotDetail(Resource):
     
     @jwt_required()
     def patch(self, lot_id):
-        lot = db.session.scalar(db.select(ParkingLot).where(ParkingLot.id == lot_id, ParkingLot.is_deleted == False))
-        if not lot:
-            return {"message": "Parking lot not found"}, 404
+        try:
+            lot = db.session.scalar(db.select(ParkingLot).where(ParkingLot.id == lot_id, ParkingLot.is_deleted == False))
+            if not lot:
+                return {"message": "Parking lot not found"}, 404
 
-        data = request.get_json()
-
-        lot.name = data.get('name', lot.name)
-        lot.location = data.get('location', lot.location)
-        lot.pin_code = data.get('pin_code', lot.pin_code)
-        lot.hourly_rate = data.get('hourly_rate', lot.hourly_rate)
-
-        if 'capacity' in data:
-            new_capacity = data['capacity']
-            current_capacity = lot.capacity
+            data = request.get_json()
+            if not data:
+                return {"message": "No data provided"}, 400
             
-            if new_capacity > current_capacity:
-                for i in range(current_capacity + 1, new_capacity + 1):
-                    spot = ParkingSpot(lot_id=lot.id, spot_number=i, status=0)
-                    db.session.add(spot)
-            elif new_capacity < current_capacity:
-                spots_to_remove = lot.parking_spots[new_capacity:]
-                for spot in spots_to_remove:
-                    db.session.delete(spot)
+            # Validate name if provided
+            if 'name' in data:
+                if not data['name'] or len(data['name'].strip()) < 2:
+                    return {"message": "Parking lot name must be at least 2 characters"}, 400
+                lot.name = data['name'].strip()
             
-            lot.capacity = new_capacity
+            # Validate location if provided
+            if 'location' in data:
+                if not data['location'] or len(data['location'].strip()) < 2:
+                    return {"message": "Location must be at least 2 characters"}, 400
+                lot.location = data['location'].strip()
+            
+            # Validate pin code if provided
+            if 'pin_code' in data:
+                if not str(data['pin_code']).strip().isdigit() or len(str(data['pin_code']).strip()) != 6:
+                    return {"message": "PIN code must be 6 digits"}, 400
+                lot.pin_code = str(data['pin_code']).strip()
+            
+            # Validate hourly rate if provided
+            if 'hourly_rate' in data:
+                try:
+                    hourly_rate = float(data['hourly_rate'])
+                    if hourly_rate <= 0:
+                        return {"message": "Hourly rate must be greater than 0"}, 400
+                    lot.hourly_rate = hourly_rate
+                except (ValueError, TypeError):
+                    return {"message": "Invalid hourly rate value"}, 400
 
-        db.session.commit()
-        return {'message': 'Parking lot updated successfully.'}, 200
+            # Validate capacity if provided
+            if 'capacity' in data:
+                try:
+                    new_capacity = int(data['capacity'])
+                    if new_capacity <= 0:
+                        return {"message": "Capacity must be greater than 0"}, 400
+                    if new_capacity > 1000:
+                        return {"message": "Capacity cannot exceed 1000 spots"}, 400
+                except (ValueError, TypeError):
+                    return {"message": "Invalid capacity value"}, 400
+                    
+                current_capacity = lot.capacity
+                
+                if new_capacity > current_capacity:
+                    for i in range(current_capacity + 1, new_capacity + 1):
+                        spot = ParkingSpot(lot_id=lot.id, spot_number=i, status=0)
+                        db.session.add(spot)
+                elif new_capacity < current_capacity:
+                    # Check if any spots to be removed are occupied
+                    spots_to_check = lot.parking_spots[new_capacity:]
+                    for spot in spots_to_check:
+                        if spot.status != 0:
+                            return {"message": "Cannot reduce capacity. Some spots are currently occupied."}, 409
+                    
+                    spots_to_remove = lot.parking_spots[new_capacity:]
+                    for spot in spots_to_remove:
+                        db.session.delete(spot)
+                
+                lot.capacity = new_capacity
+
+            db.session.commit()
+            return {'message': 'Parking lot updated successfully.'}, 200
+        except Exception as e:
+            db.session.rollback()
+            return {"message": "Update failed. Please try again."}, 500
     
     @jwt_required()
     def delete(self, lot_id):

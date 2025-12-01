@@ -21,7 +21,6 @@ def convert_to_ist(utc_dt):
 
 
 def calculate_duration_and_cost(booking):
-    """Calculate parking duration in hours and total cost"""
     if not booking.start_time or not booking.end_time:
         return None, None
     
@@ -72,29 +71,36 @@ class BookingReserve(Resource):
             return {"message": "Please add vehicle number to your profile first"}, 400
         
         available_spot = db.session.scalar(
-            db.select(ParkingSpot).where(
+            db.select(ParkingSpot)
+            .where(
                 ParkingSpot.lot_id == lot_id,
                 ParkingSpot.status == 0
             )
+            .with_for_update()
+            .limit(1)
         )
         
         if not available_spot:
             return {"message": "No available spots"}, 404
         
-        # Create booking and update spot status
-        booking = Booking(
-            user_id=user_id,
-            spot_id=available_spot.id,
-            vehicle_number=user.vehicle_number,
-            status=1,  # Reserved
-            booking_time=datetime.now(timezone.utc)
-        )
-        available_spot.status = 1
-        
-        db.session.add(booking)
-        db.session.commit()
-        
-        return {"message": "Spot reserved successfully", "booking_id": booking.id}, 201
+        try:
+            # Create booking and update spot status
+            booking = Booking(
+                user_id=user_id,
+                spot_id=available_spot.id,
+                vehicle_number=user.vehicle_number,
+                status=1,  # Reserved
+                booking_time=datetime.now(timezone.utc)
+            )
+            available_spot.status = 1
+            
+            db.session.add(booking)
+            db.session.commit()
+            
+            return {"message": "Spot reserved successfully", "booking_id": booking.id}, 201
+        except Exception as e:
+            db.session.rollback()
+            return {"message": "Failed to reserve spot. Please try again."}, 500
 
 
 class BookingCurrent(Resource):
@@ -253,14 +259,12 @@ class BookingHistory(Resource):
 class BookingAll(Resource):
     @jwt_required()
     def get(self):
-        # Get identity and verify admin role
         user_id = int(get_jwt_identity())
         current_user = db.session.scalar(db.select(User).where(User.id == user_id))
         
         if not current_user or not current_user.is_admin:
             return {"message": "Admin access required"}, 403
         
-        # Fetch all bookings
         bookings = db.session.scalars(
             db.select(Booking).order_by(Booking.created_at.desc())
         ).all()
