@@ -1,3 +1,59 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import api from '../../services/api';
+
+const router = useRouter();
+const parkingLots = ref([]);
+const newLot = ref({
+  name: '',
+  location: '',
+  pin_code: '',
+  capacity: '',
+  hourly_rate: ''
+});
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const fetchParkingLots = async () => {
+  try {
+    const response = await api.get('/parking-lots');
+    parkingLots.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch parking lots');
+  }
+};
+
+const addParkingLot = async () => {
+  try {
+    await api.post('/parking-lots', newLot.value);
+    newLot.value = { name: '', location: '', pin_code: '', capacity: '', hourly_rate: '' };
+    await fetchParkingLots();
+  } catch (error) {
+    console.error('Failed to add parking lot');
+  }
+};
+
+const deleteLot = async (id) => {
+  if (confirm('Are you sure you want to delete this parking lot?')) {
+    try {
+      await api.delete(`/parking-lots/${id}`);
+      await fetchParkingLots();
+    } catch (error) {
+      console.error('Failed to delete parking lot');
+    }
+  }
+};
+
+onMounted(() => {
+  fetchParkingLots();
+});
+</script>
+
 <template>
   <div>
     <nav>
@@ -76,74 +132,6 @@
     </div>
   </div>
 </template>
-
-<script>
-import api from '@/api';
-import { useRouter } from 'vue-router';
-
-export default {
-  setup() {
-    const router = useRouter();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, handleLogout };
-  },
-  
-  data() {
-    return {
-      parkingLots: [],
-      newLot: {
-        name: '',
-        location: '',
-        pin_code: '',
-        capacity: '',
-        hourly_rate: ''
-      }
-    };
-  },
-  
-  mounted() {
-    this.fetchParkingLots();
-  },
-  
-  methods: {
-    async fetchParkingLots() {
-      try {
-        const response = await api.get('/parking-lots');
-        this.parkingLots = response.data;
-      } catch (error) {
-        console.error('Failed to fetch parking lots');
-      }
-    },
-    
-    async addParkingLot() {
-      try {
-        await api.post('/parking-lots', this.newLot);
-        this.newLot = { name: '', location: '', pin_code: '', capacity: '', hourly_rate: '' };
-        this.fetchParkingLots();
-      } catch (error) {
-        console.error('Failed to add parking lot');
-      }
-    },
-    
-    async deleteLot(id) {
-      if (confirm('Are you sure you want to delete this parking lot?')) {
-        try {
-          await api.delete(`/parking-lots/${id}`);
-          this.fetchParkingLots();
-        } catch (error) {
-          console.error('Failed to delete parking lot');
-        }
-      }
-    }
-  }
-};
-</script>
 
 <style scoped>
 table {

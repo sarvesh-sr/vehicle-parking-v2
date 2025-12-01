@@ -1,3 +1,51 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import api from '../../services/api';
+
+const router = useRouter();
+const admin = ref({
+  name: '',
+  email: '',
+  mobile: '',
+  vehicle_number: ''
+});
+const newPassword = ref('');
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const fetchProfile = async () => {
+  try {
+    const response = await api.get('/profile');
+    admin.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch profile');
+  }
+};
+
+const updateProfile = async () => {
+  try {
+    const data = { ...admin.value };
+    if (newPassword.value) {
+      data.password = newPassword.value;
+    }
+    await api.put('/profile', data);
+    alert('Profile updated successfully');
+    newPassword.value = '';
+  } catch (error) {
+    console.error('Failed to update profile');
+  }
+};
+
+onMounted(() => {
+  fetchProfile();
+});
+</script>
+
 <template>
   <div>
     <nav>
@@ -37,62 +85,5 @@
   </div>
 </template>
 
-<script>
-import api from '@/api';
-import { useRouter } from 'vue-router';
-
-export default {
-  setup() {
-    const router = useRouter();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, handleLogout };
-  },
-  
-  data() {
-    return {
-      admin: {
-        name: '',
-        email: '',
-        mobile: '',
-        vehicle_number: ''
-      },
-      newPassword: ''
-    };
-  },
-  
-  mounted() {
-    this.fetchProfile();
-  },
-  
-  methods: {
-    async fetchProfile() {
-      try {
-        const response = await api.get('/profile');
-        this.admin = response.data;
-      } catch (error) {
-        console.error('Failed to fetch profile');
-      }
-    },
-    
-    async updateProfile() {
-      try {
-        const data = { ...this.admin };
-        if (this.newPassword) {
-          data.password = this.newPassword;
-        }
-        await api.put('/profile', data);
-        alert('Profile updated successfully');
-        this.newPassword = '';
-      } catch (error) {
-        console.error('Failed to update profile');
-      }
-    }
-  }
-};
-</script>
+<style scoped>
+</style>

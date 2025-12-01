@@ -1,3 +1,42 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import api from '../../services/api';
+
+const router = useRouter();
+const route = useRoute();
+const spots = ref([]);
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const fetchSpots = async () => {
+  try {
+    const lotId = route.params.id;
+    const response = await api.get(`/parking-lots/${lotId}`);
+    spots.value = response.data.parking_spots || [];
+  } catch (error) {
+    console.error('Failed to fetch spots');
+  }
+};
+
+const getStatusText = (status) => {
+  const statusMap = {
+    0: 'Available',
+    1: 'Reserved',
+    2: 'Occupied'
+  };
+  return statusMap[status] || 'Unknown';
+};
+
+onMounted(() => {
+  fetchSpots();
+});
+</script>
+
 <template>
   <div>
     <nav>
@@ -31,57 +70,6 @@
     </table>
   </div>
 </template>
-
-<script>
-import api from '@/api';
-import { useRouter, useRoute } from 'vue-router';
-
-export default {
-  setup() {
-    const router = useRouter();
-    const route = useRoute();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, route, handleLogout };
-  },
-  
-  data() {
-    return {
-      spots: []
-    };
-  },
-  
-  mounted() {
-    this.fetchSpots();
-  },
-  
-  methods: {
-    async fetchSpots() {
-      try {
-        const lotId = this.route.params.id;
-        const response = await api.get(`/parking-lots/${lotId}`);
-        this.spots = response.data.parking_spots || [];
-      } catch (error) {
-        console.error('Failed to fetch spots');
-      }
-    },
-    
-    getStatusText(status) {
-      const statusMap = {
-        0: 'Available',
-        1: 'Reserved',
-        2: 'Occupied'
-      };
-      return statusMap[status] || 'Unknown';
-    }
-  }
-};
-</script>
 
 <style scoped>
 table {

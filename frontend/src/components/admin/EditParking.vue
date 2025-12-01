@@ -42,7 +42,7 @@
 </template>
 
 <script>
-import api from '@/api';
+import api from "../../services/api";
 import { useRouter, useRoute } from 'vue-router';
 
 export default {

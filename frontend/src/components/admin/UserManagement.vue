@@ -1,3 +1,42 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import api from '../../services/api';
+
+const router = useRouter();
+const users = ref([]);
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const fetchUsers = async () => {
+  try {
+    const response = await api.get('/users');
+    users.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch users');
+  }
+};
+
+const deleteUser = async (id) => {
+  if (confirm('Are you sure you want to delete this user?')) {
+    try {
+      await api.delete(`/users/${id}`);
+      await fetchUsers();
+    } catch (error) {
+      console.error('Failed to delete user');
+    }
+  }
+};
+
+onMounted(() => {
+  fetchUsers();
+});
+</script>
+
 <template>
   <div>
     <nav>
@@ -38,57 +77,6 @@
     </table>
   </div>
 </template>
-
-<script>
-import api from '@/api';
-import { useRouter } from 'vue-router';
-
-export default {
-  setup() {
-    const router = useRouter();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, handleLogout };
-  },
-  
-  data() {
-    return {
-      users: []
-    };
-  },
-  
-  mounted() {
-    this.fetchUsers();
-  },
-  
-  methods: {
-    async fetchUsers() {
-      try {
-        const response = await api.get('/users');
-        this.users = response.data;
-      } catch (error) {
-        console.error('Failed to fetch users');
-      }
-    },
-    
-    async deleteUser(id) {
-      if (confirm('Are you sure you want to delete this user?')) {
-        try {
-          await api.delete(`/users/${id}`);
-          this.fetchUsers();
-        } catch (error) {
-          console.error('Failed to delete user');
-        }
-      }
-    }
-  }
-};
-</script>
 
 <style scoped>
 table {
