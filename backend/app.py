@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 from pathlib import Path
 
-from extensions import db, jwt, cors
+from extensions import db, jwt, cors, cache
 from resources import api_bp
 from models import User
 
@@ -20,9 +20,17 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'secretKey')
     app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'jwt-secret-key')
+    
+    # Redis Cache Configuration
+    app.config['CACHE_TYPE'] = 'redis'
+    app.config['CACHE_REDIS_HOST'] = os.getenv('REDIS_HOST', '127.0.0.1')
+    app.config['CACHE_REDIS_PORT'] = int(os.getenv('REDIS_PORT', 6379))
+    app.config['CACHE_REDIS_DB'] = int(os.getenv('REDIS_DB', 0))
+    app.config['CACHE_DEFAULT_TIMEOUT'] = 300  # 5 minutes default
 
     db.init_app(app)
     jwt.init_app(app)
+    cache.init_app(app)
     
     # Initialize CORS
     cors.init_app(app, resources={r"/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}})

@@ -1,7 +1,7 @@
 from flask import request
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from extensions import db
+from extensions import db, cache
 from models import Booking, ParkingSpot, ParkingLot, User
 from datetime import datetime, timezone, timedelta
 
@@ -97,6 +97,9 @@ class BookingReserve(Resource):
             db.session.add(booking)
             db.session.commit()
             
+            # Invalidate cache as spot availability changed
+            cache.delete('all_parking_lots')
+            
             return {"message": "Spot reserved successfully", "booking_id": booking.id}, 201
         except Exception as e:
             db.session.rollback()
@@ -179,6 +182,9 @@ class BookingOccupy(Resource):
         
         db.session.commit()
         
+        # Invalidate cache as spot status changed
+        cache.delete('all_parking_lots')
+        
         return {"message": "Spot occupied successfully"}, 200
 
 
@@ -213,6 +219,9 @@ class BookingRelease(Resource):
                 booking.cost = total_cost
         
         db.session.commit()
+        
+        # Invalidate cache as spot is now available again
+        cache.delete('all_parking_lots')
         
         return {
             "message": "Spot released successfully",
