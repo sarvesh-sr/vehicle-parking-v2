@@ -43,7 +43,7 @@
             <td>{{ formatToIST(booking.reserved_at) }}</td>
             <td>{{ formatToIST(booking.occupied_at) }}</td>
             <td>{{ formatToIST(booking.released_at) }}</td>
-            <td>{{ booking.duration_hours !== null && booking.duration_hours !== undefined ? booking.duration_hours : '-' }}</td>
+            <td>{{ booking.duration_hours ?? '-' }}</td>
             <td>{{ booking.cost ? '₹' + parseFloat(booking.cost).toFixed(2) : '-' }}</td>
           </tr>
         </tbody>
@@ -54,62 +54,52 @@
   </div>
 </template>
 
-<script>
-import api from '@/api';
+<script setup>
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import api from "../../services/api";
 
-export default {
-  setup() {
-    const router = useRouter();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, handleLogout };
-  },
-  
-  data() {
-    return {
-      bookings: [],
-      loading: true
-    };
-  },
-  
-  mounted() {
-    this.fetchAllBookings();
-  },
-  
-  methods: {
-    async fetchAllBookings() {
-      try {
-        const response = await api.get('/bookings/all');
-        this.bookings = response.data;
-      } catch (error) {
-        console.error('Failed to fetch bookings');
-      } finally {
-        this.loading = false;
-      }
-    },
-    
-    formatToIST(isoString) {
-      if (!isoString) return '-';
-      const date = new Date(isoString);
-      return date.toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
-    }
+const router = useRouter();
+
+const bookings = ref([]);
+const loading = ref(true);
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const formatToIST = (isoString) => {
+  if (!isoString) return '-';
+  const date = new Date(isoString);
+  return date.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+};
+
+const fetchAllBookings = async () => {
+  try {
+    loading.value = true;
+    const response = await api.get('/bookings/all');
+    bookings.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch bookings', error);
+  } finally {
+    loading.value = false;
   }
 };
+
+onMounted(() => {
+  fetchAllBookings();
+});
 </script>
 
 <style scoped>

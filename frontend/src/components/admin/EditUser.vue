@@ -1,3 +1,61 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import api from '../../services/api';
+
+const router = useRouter();
+const route = useRoute();
+const user = ref({
+  name: '',
+  email: '',
+  mobile: '',
+  vehicle_number: ''
+});
+
+const handleLogout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  router.push('/login');
+};
+
+const fetchUser = async () => {
+  try {
+    const userId = route.params.id;
+    const response = await api.get(`/users/${userId}`);
+    user.value = response.data;
+  } catch (error) {
+    console.error('Failed to fetch user');
+  }
+};
+
+const saveChanges = async () => {
+  try {
+    const userId = route.params.id;
+    await api.put(`/users/${userId}`, user.value);
+    alert('User updated successfully');
+    router.push('/admin/users');
+  } catch (error) {
+    console.error('Failed to update user');
+  }
+};
+
+const deleteUser = async () => {
+  if (confirm('Are you sure you want to delete this user?')) {
+    try {
+      const userId = route.params.id;
+      await api.delete(`/users/${userId}`);
+      router.push('/admin/users');
+    } catch (error) {
+      console.error('Failed to delete user');
+    }
+  }
+};
+
+onMounted(() => {
+  fetchUser();
+});
+</script>
+
 <template>
   <div>
     <nav>
@@ -37,72 +95,5 @@
   </div>
 </template>
 
-<script>
-import api from '@/api';
-import { useRouter, useRoute } from 'vue-router';
-
-export default {
-  setup() {
-    const router = useRouter();
-    const route = useRoute();
-    
-    const handleLogout = () => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      router.push('/login');
-    };
-    
-    return { router, route, handleLogout };
-  },
-  
-  data() {
-    return {
-      user: {
-        name: '',
-        email: '',
-        mobile: '',
-        vehicle_number: ''
-      }
-    };
-  },
-  
-  mounted() {
-    this.fetchUser();
-  },
-  
-  methods: {
-    async fetchUser() {
-      try {
-        const userId = this.route.params.id;
-        const response = await api.get(`/users/${userId}`);
-        this.user = response.data;
-      } catch (error) {
-        console.error('Failed to fetch user');
-      }
-    },
-    
-    async saveChanges() {
-      try {
-        const userId = this.route.params.id;
-        await api.put(`/users/${userId}`, this.user);
-        alert('User updated successfully');
-        this.router.push('/admin/users');
-      } catch (error) {
-        console.error('Failed to update user');
-      }
-    },
-    
-    async deleteUser() {
-      if (confirm('Are you sure you want to delete this user?')) {
-        try {
-          const userId = this.route.params.id;
-          await api.delete(`/users/${userId}`);
-          this.router.push('/admin/users');
-        } catch (error) {
-          console.error('Failed to delete user');
-        }
-      }
-    }
-  }
-};
-</script>
+<style scoped>
+</style>
