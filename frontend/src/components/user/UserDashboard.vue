@@ -183,185 +183,277 @@ onMounted(async () => {
 
 <template>
   <div class="user-dashboard">
-    <nav class="navbar">
-      <router-link to="/user">Dashboard</router-link> | 
-      <router-link to="/user/history">Parking History</router-link> | 
-      <router-link to="/user/profile">Profile</router-link> | 
-      <button @click="handleLogout">Logout</button>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+          <i class="bi bi-car-front-fill me-2"></i>Parking App
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <router-link to="/user" class="nav-link active">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/user/history" class="nav-link">
+                <i class="bi bi-clock-history me-1"></i>History
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <router-link to="/user/profile" class="nav-link">
+                <i class="bi bi-person-fill me-1"></i>Profile
+              </router-link>
+            </li>
+            <li class="nav-item">
+              <button class="btn btn-outline-danger ms-lg-2" @click="handleLogout">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
     </nav>
     
-    <div class="dashboard-content">
-      <h1>User Dashboard</h1>
-      
-      <div v-if="loading" class="loading">Loading...</div>
+    <div class="container-fluid px-3 px-lg-4">
+      <div v-if="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
       
       <div v-else>
-        <div v-if="user" class="user-info">
-          <h2>Welcome, {{ user.name }}!</h2>
-          <div class="info-cards">
-            <div class="info-card">
-              <span class="label">Email:</span>
-              <span class="value">{{ user.email }}</span>
-            </div>
-            <div class="info-card">
-              <span class="label">Mobile:</span>
-              <span class="value">{{ user.mobile }}</span>
-            </div>
-            <div class="info-card">
-              <span class="label">Vehicle:</span>
-              <span class="value">{{ user.vehicle_number || 'Not provided' }}</span>
+        <!-- User Welcome Card -->
+        <div v-if="user" class="card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="mb-3">
+              <i class="bi bi-person-circle me-2 text-primary"></i>
+              Welcome, {{ user.name }}!
+            </h2>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="info-badge">
+                  <i class="bi bi-envelope-fill text-primary me-2"></i>
+                  <span class="fw-bold">Email:</span>
+                  <span class="ms-2">{{ user.email }}</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="info-badge">
+                  <i class="bi bi-phone-fill text-success me-2"></i>
+                  <span class="fw-bold">Mobile:</span>
+                  <span class="ms-2">{{ user.mobile || 'Not provided' }}</span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="info-badge">
+                  <i class="bi bi-car-front-fill text-info me-2"></i>
+                  <span class="fw-bold">Vehicle:</span>
+                  <span class="ms-2">{{ user.vehicle_number || 'Not provided' }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
         
         <!-- User Statistics Section -->
-        <div v-if="userStats" class="stats-section">
-          <div class="stats-header">
-            <h2>My Statistics</h2>
-            <button @click="toggleStats" class="toggle-btn">
-              {{ showStats ? 'Hide Stats' : 'Show Stats' }}
+        <div v-if="userStats" class="card shadow-sm mb-4">
+          <div class="card-header bg-gradient d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>My Statistics</h4>
+            <button @click="toggleStats" class="btn btn-sm btn-outline-light">
+              <i :class="showStats ? 'bi bi-eye-slash' : 'bi bi-eye'" class="me-1"></i>
+              {{ showStats ? 'Hide' : 'Show' }}
             </button>
           </div>
           
-          <div v-if="showStats" class="stats-content">
+          <div v-if="showStats" class="card-body">
             <!-- Summary Cards -->
-            <div class="stat-cards">
-              <div class="stat-card">
-                <h3>Total Bookings</h3>
-                <p class="stat-value">{{ userStats.total_bookings }}</p>
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-lg-3">
+                <div class="stat-card gradient-purple">
+                  <i class="bi bi-calendar-check stat-icon"></i>
+                  <h6>Total Bookings</h6>
+                  <h3 class="mb-0">{{ userStats.total_bookings }}</h3>
+                </div>
               </div>
               
-              <div class="stat-card">
-                <h3>Total Spent</h3>
-                <p class="stat-value">₹{{ userStats.total_spent.toFixed(2) }}</p>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card gradient-green">
+                  <i class="bi bi-currency-rupee stat-icon"></i>
+                  <h6>Total Spent</h6>
+                  <h3 class="mb-0">₹{{ userStats.total_spent.toFixed(2) }}</h3>
+                </div>
               </div>
               
-              <div class="stat-card">
-                <h3>Favorite Lot</h3>
-                <p class="stat-value-small">{{ userStats.most_visited_lot.name }}</p>
-                <p class="stat-label">{{ userStats.most_visited_lot.visits }} visits</p>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card gradient-blue">
+                  <i class="bi bi-geo-alt-fill stat-icon"></i>
+                  <h6>Favorite Lot</h6>
+                  <p class="mb-0 small fw-bold">{{ userStats.most_visited_lot.name }}</p>
+                  <small>{{ userStats.most_visited_lot.visits }} visits</small>
+                </div>
               </div>
               
-              <div class="stat-card">
-                <h3>Avg Duration</h3>
-                <p class="stat-value">{{ userStats.average_duration_hours }}h</p>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card gradient-orange">
+                  <i class="bi bi-clock-fill stat-icon"></i>
+                  <h6>Avg Duration</h6>
+                  <h3 class="mb-0">{{ userStats.average_duration_hours }}h</h3>
+                </div>
               </div>
             </div>
 
             <!-- Charts -->
-            <div class="charts-row">
-              <div class="chart-container">
-                <h3>Spending Trend (Last 30 Days)</h3>
-                <div class="chart-wrapper">
-                  <LineChart v-if="spendingTrendChartData()" :data="spendingTrendChartData()" />
+            <div class="row g-4">
+              <div class="col-lg-6">
+                <div class="chart-card">
+                  <h5 class="mb-3"><i class="bi bi-graph-up me-2"></i>Spending Trend (Last 30 Days)</h5>
+                  <div class="chart-wrapper">
+                    <LineChart v-if="spendingTrendChartData()" :data="spendingTrendChartData()" />
+                  </div>
                 </div>
               </div>
 
-              <div class="chart-container">
-                <h3>Monthly Bookings</h3>
-                <div class="chart-wrapper">
-                  <BarChart v-if="monthlyBookingsChartData()" :data="monthlyBookingsChartData()" />
+              <div class="col-lg-6">
+                <div class="chart-card">
+                  <h5 class="mb-3"><i class="bi bi-bar-chart-line me-2"></i>Monthly Bookings</h5>
+                  <div class="chart-wrapper">
+                    <BarChart v-if="monthlyBookingsChartData()" :data="monthlyBookingsChartData()" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <hr class="divider">
         
-        <div v-if="currentBooking" class="current-booking">
-          <h2>Current Booking</h2>
-          <div class="booking-details">
-            <div class="booking-info">
-              <div class="info-row">
-                <span class="label">Parking Lot:</span>
-                <span class="value">{{ currentBooking.parking_lot_name }}</span>
+        <!-- Current Booking Card -->
+        <div v-if="currentBooking" class="card shadow-sm mb-4 border-primary">
+          <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-bookmark-fill me-2"></i>Current Booking</h4>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-building text-primary me-2"></i>
+                  <strong>Parking Lot:</strong> {{ currentBooking.parking_lot_name }}
+                </div>
               </div>
-              <div class="info-row">
-                <span class="label">Spot Number:</span>
-                <span class="value">{{ currentBooking.spot_number }}</span>
+              <div class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-pin-map-fill text-success me-2"></i>
+                  <strong>Spot Number:</strong> 
+                  <span class="badge bg-dark ms-2">{{ currentBooking.spot_number }}</span>
+                </div>
               </div>
-              <div class="info-row">
-                <span class="label">Hourly Rate:</span>
-                <span class="value">₹{{ currentBooking.hourly_rate }}</span>
+              <div class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-cash text-warning me-2"></i>
+                  <strong>Hourly Rate:</strong> ₹{{ currentBooking.hourly_rate }}
+                </div>
               </div>
-              <div class="info-row">
-                <span class="label">Status:</span>
-                <span class="value status" :class="'status-' + currentBooking.status">
-                  {{ currentBooking.status_text }}
-                </span>
+              <div class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-info-circle text-info me-2"></i>
+                  <strong>Status:</strong>
+                  <span class="badge ms-2" :class="currentBooking.status === 1 ? 'bg-warning text-dark' : 'bg-info'">
+                    {{ currentBooking.status_text }}
+                  </span>
+                </div>
               </div>
-              <div class="info-row">
-                <span class="label">Reserved At:</span>
-                <span class="value">{{ formatToIST(currentBooking.reserved_at) }}</span>
+              <div class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-calendar-check text-primary me-2"></i>
+                  <strong>Reserved:</strong> {{ formatToIST(currentBooking.reserved_at) }}
+                </div>
               </div>
-              <div v-if="currentBooking.occupied_at" class="info-row">
-                <span class="label">Occupied At:</span>
-                <span class="value">{{ formatToIST(currentBooking.occupied_at) }}</span>
+              <div v-if="currentBooking.occupied_at" class="col-md-6">
+                <div class="booking-detail">
+                  <i class="bi bi-calendar-event text-success me-2"></i>
+                  <strong>Occupied:</strong> {{ formatToIST(currentBooking.occupied_at) }}
+                </div>
               </div>
-              <div v-if="currentBooking.duration_hours" class="info-row">
-                <span class="label">Duration:</span>
-                <span class="value">{{ currentBooking.duration_hours }} hours</span>
-              </div>
-              <div v-if="currentBooking.estimated_cost" class="info-row">
-                <span class="label">Estimated Cost:</span>
-                <span class="value cost">₹{{ currentBooking.estimated_cost.toFixed(2) }}</span>
+              <div v-if="currentBooking.estimated_cost" class="col-12">
+                <div class="alert alert-success mb-0">
+                  <i class="bi bi-calculator-fill me-2"></i>
+                  <strong>Estimated Cost:</strong> ₹{{ currentBooking.estimated_cost.toFixed(2) }}
+                  <small v-if="currentBooking.duration_hours" class="ms-2">
+                    ({{ currentBooking.duration_hours }} hours)
+                  </small>
+                </div>
               </div>
             </div>
             
-            <div class="booking-actions">
+            <div class="d-flex gap-2 mt-3 flex-wrap">
               <button 
                 v-if="currentBooking.status === 1" 
                 @click="occupySpot" 
-                class="btn-occupy">
-                Occupy Spot
+                class="btn btn-success flex-fill">
+                <i class="bi bi-check-circle me-2"></i>Occupy Spot
               </button>
               <button 
                 v-if="currentBooking.status === 1 || currentBooking.status === 2" 
                 @click="releaseSpot" 
-                class="btn-release">
+                class="btn btn-danger flex-fill">
+                <i class="bi bi-x-circle me-2"></i>
                 {{ currentBooking.status === 1 ? 'Cancel Reservation' : 'Release Spot' }}
               </button>
             </div>
           </div>
         </div>
         
-        <div v-else class="parking-lots">
-          <h2>Available Parking Lots</h2>
-          <div class="lots-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Lot Name</th>
-                  <th>Location</th>
-                  <th>PIN Code</th>
-                  <th>Available Spots</th>
-                  <th>Hourly Rate</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="lot in parkingLots" :key="lot.id">
-                  <td>{{ lot.name }}</td>
-                  <td>{{ lot.location }}</td>
-                  <td>{{ lot.pin_code }}</td>
-                  <td>{{ lot.capacity - lot.occupied }}</td>
-                  <td>₹{{ lot.hourly_rate }}</td>
-                  <td>
-                    <button 
-                      @click="reserveSpot(lot.id)" 
-                      :disabled="lot.capacity - lot.occupied === 0"
-                      class="btn-reserve">
-                      {{ lot.capacity - lot.occupied === 0 ? 'Full' : 'Reserve' }}
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- Available Parking Lots -->
+        <div v-else class="card shadow-sm">
+          <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="bi bi-p-square-fill me-2"></i>Available Parking Lots</h4>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th><i class="bi bi-building me-1"></i>Lot Name</th>
+                    <th><i class="bi bi-geo-alt me-1"></i>Location</th>
+                    <th class="d-none d-md-table-cell"><i class="bi bi-mailbox me-1"></i>PIN Code</th>
+                    <th class="text-center"><i class="bi bi-check-circle me-1"></i>Available</th>
+                    <th class="text-center"><i class="bi bi-currency-rupee me-1"></i>Rate/hr</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="lot in parkingLots" :key="lot.id">
+                    <td><strong>{{ lot.name }}</strong></td>
+                    <td>{{ lot.location }}</td>
+                    <td class="d-none d-md-table-cell">{{ lot.pin_code }}</td>
+                    <td class="text-center">
+                      <span class="badge" :class="lot.capacity - lot.occupied > 0 ? 'bg-success' : 'bg-danger'">
+                        {{ lot.capacity - lot.occupied }}
+                      </span>
+                    </td>
+                    <td class="text-center"><strong>₹{{ lot.hourly_rate }}</strong></td>
+                    <td class="text-center">
+                      <button 
+                        @click="reserveSpot(lot.id)" 
+                        :disabled="lot.capacity - lot.occupied === 0"
+                        class="btn btn-sm"
+                        :class="lot.capacity - lot.occupied === 0 ? 'btn-secondary' : 'btn-primary'">
+                        <i class="bi" :class="lot.capacity - lot.occupied === 0 ? 'bi-x-circle' : 'bi-plus-circle'"></i>
+                        {{ lot.capacity - lot.occupied === 0 ? 'Full' : 'Reserve' }}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
         
-        <p v-if="error" class="error-msg">{{ error }}</p>
+        <div v-if="error" class="alert alert-danger mt-3">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+        </div>
       </div>
     </div>
   </div>
@@ -369,364 +461,110 @@ onMounted(async () => {
 
 <style scoped>
 .user-dashboard {
-  padding: 20px;
-  background-color: #f3f4f6;
   min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding-bottom: 40px;
 }
 
-.navbar {
-  background-color: #1f2937;
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 30px;
-}
-
-.navbar a {
-  color: white;
-  text-decoration: none;
-  margin: 0 10px;
-  font-weight: 500;
-}
-
-.navbar a:hover {
-  color: #60a5fa;
-}
-
-.navbar button {
-  background-color: #ef4444;
-  color: white;
+.card {
   border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-left: 10px;
+  border-radius: 10px;
 }
 
-.navbar button:hover {
-  background-color: #dc2626;
+.card-header {
+  border-bottom: none;
+  border-radius: 10px 10px 0 0 !important;
 }
 
-.dashboard-content {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.dashboard-content h1 {
-  margin-bottom: 30px;
-  color: #1f2937;
-}
-
-.loading {
-  text-align: center;
-  padding: 50px;
-  font-size: 18px;
-  color: #6b7280;
-}
-
-.user-info {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  margin-bottom: 30px;
-}
-
-.user-info h2 {
-  margin: 0 0 20px 0;
-  color: #1f2937;
-}
-
-.info-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 15px;
-}
-
-.info-card {
-  background: #f9fafb;
-  padding: 15px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.info-card .label {
-  color: #6b7280;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.info-card .value {
-  color: #1f2937;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.stats-section {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  margin-bottom: 30px;
-}
-
-.stats-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.stats-header h2 {
-  margin: 0;
-  color: #1f2937;
-}
-
-.toggle-btn {
-  background-color: #3b82f6;
+.bg-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
 }
 
-.toggle-btn:hover {
-  background-color: #2563eb;
-}
-
-.stat-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 30px;
+.info-badge {
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 4px solid #0d6efd;
 }
 
 .stat-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
   padding: 20px;
   border-radius: 10px;
+  color: white;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card .stat-icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 2rem;
+  opacity: 0.3;
+}
+
+.stat-card h6 {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 8px;
 }
 
 .stat-card h3 {
-  margin: 0 0 10px 0;
-  font-size: 14px;
-  font-weight: 500;
-  opacity: 0.9;
-}
-
-.stat-value {
-  font-size: 36px;
+  font-size: 1.8rem;
   font-weight: bold;
-  margin: 10px 0;
 }
 
-.stat-value-small {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 10px 0;
+.gradient-purple {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-.stat-label {
-  font-size: 13px;
-  opacity: 0.8;
-  margin: 5px 0 0 0;
+.gradient-green {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
 }
 
-.charts-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 25px;
+.gradient-blue {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
-.chart-container {
-  background: #f9fafb;
+.gradient-orange {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.chart-card {
+  background: #f8f9fa;
   padding: 20px;
   border-radius: 10px;
-}
-
-.chart-container h3 {
-  margin: 0 0 15px 0;
-  color: #374151;
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .chart-wrapper {
   height: 250px;
 }
 
-.divider {
-  margin: 30px 0;
-  border: none;
-  border-top: 2px solid #e5e7eb;
-}
-
-.current-booking {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.current-booking h2 {
-  margin: 0 0 20px 0;
-  color: #1f2937;
-}
-
-.booking-details {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.booking-info {
-  background: #f9fafb;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.info-row:last-child {
-  border-bottom: none;
-}
-
-.info-row .label {
-  color: #6b7280;
-  font-weight: 500;
-}
-
-.info-row .value {
-  color: #1f2937;
-  font-weight: 600;
-}
-
-.info-row .value.status {
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.status-1 {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-.status-2 {
-  background-color: #dbeafe;
-  color: #1e40af;
-}
-
-.info-row .value.cost {
-  color: #10b981;
-  font-size: 18px;
-}
-
-.booking-actions {
-  display: flex;
-  gap: 15px;
-}
-
-.btn-occupy,
-.btn-release,
-.btn-reserve {
-  padding: 12px 24px;
-  border: none;
+.booking-detail {
+  padding: 10px;
+  background: #f8f9fa;
   border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: 15px;
-  transition: all 0.2s;
+  font-size: 0.95rem;
 }
 
-.btn-occupy {
-  background-color: #10b981;
-  color: white;
-  flex: 1;
-}
-
-.btn-occupy:hover {
-  background-color: #059669;
-}
-
-.btn-release {
-  background-color: #ef4444;
-  color: white;
-  flex: 1;
-}
-
-.btn-release:hover {
-  background-color: #dc2626;
-}
-
-.btn-reserve {
-  background-color: #3b82f6;
-  color: white;
-}
-
-.btn-reserve:hover {
-  background-color: #2563eb;
-}
-
-.btn-reserve:disabled {
-  background-color: #9ca3af;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.parking-lots {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.parking-lots h2 {
-  margin: 0 0 20px 0;
-  color: #1f2937;
-}
-
-.lots-table {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #e5e7eb;
-}
-
-th, td {
-  border: 1px solid #e5e7eb;
-  padding: 12px;
-  text-align: center;
-}
-
-th {
-  background-color: #f9fafb;
-  color: #374151;
-  font-weight: 600;
-}
-
-tbody tr:hover {
-  background-color: #f9fafb;
-}
-
-.error-msg {
-  background-color: #fee2e2;
-  color: #991b1b;
-  padding: 15px;
-  border-radius: 8px;
-  margin-top: 20px;
+@media (max-width: 768px) {
+  .navbar-nav {
+    margin-top: 1rem;
+  }
+  
+  .navbar-nav .btn {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+  
+  .stat-card h3 {
+    font-size: 1.5rem;
+  }
+  
+  .chart-wrapper {
+    height: 200px;
+  }
 }
 </style>
