@@ -1,7 +1,7 @@
 from flask import request
 from flask_jwt_extended import jwt_required
 from flask_restful import Resource
-from extensions import db
+from extensions import db, cache
 from models import ParkingLot, ParkingSpot
 
 
@@ -9,6 +9,7 @@ from models import ParkingLot, ParkingSpot
 # get all parking lots
 class ParkingLotList(Resource):
     @jwt_required()
+    @cache.cached(timeout=60, key_prefix='all_parking_lots')  # Cache for 1 minute
     def get(self):
         lots = db.session.scalars(db.select(ParkingLot).where(ParkingLot.is_deleted == False)).all()
         return [
@@ -95,6 +96,10 @@ class ParkingLotList(Resource):
                 db.session.add(spot)
 
             db.session.commit()
+            
+            # Invalidate cache after creating new parking lot
+            cache.delete('all_parking_lots')
+            
             return {"message": "Parking lot created successfully.", "id": new_lot.id}, 201
         except Exception as e:
             db.session.rollback()
@@ -106,6 +111,7 @@ class ParkingLotList(Resource):
 # delete the lot
 class ParkingLotDetail(Resource):
     @jwt_required()
+    @cache.cached(timeout=30, query_string=True)  # Cache for 30 seconds, unique per lot_id
     def get(self, lot_id):
         lot = db.session.scalar(db.select(ParkingLot).where(ParkingLot.id == lot_id, ParkingLot.is_deleted == False))
         if not lot:
@@ -227,6 +233,11 @@ class ParkingLotDetail(Resource):
                 lot.capacity = new_capacity
 
             db.session.commit()
+            
+            # Invalidate cache after updating
+            cache.delete('all_parking_lots')
+            cache.delete_memoized(self.get, self, lot_id)
+            
             return {'message': 'Parking lot updated successfully.'}, 200
         except Exception as e:
             db.session.rollback()
@@ -244,4 +255,9 @@ class ParkingLotDetail(Resource):
 
         lot.is_deleted = True
         db.session.commit()
+        
+        # Invalidate cache after deletion
+        cache.delete('all_parking_lots')
+        cache.delete_memoized(self.get, self, lot_id)
+        
         return "", 204
