@@ -11,6 +11,7 @@ import EditParking from '../components/EditParking.vue'
 import SpotDetails from '../components/SpotDetails.vue'
 import ParkingHistory from '../components/ParkingHistory.vue'
 import AllBookings from '../components/AllBookings.vue'
+import UserProfile from '../components/UserProfile.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -159,6 +160,20 @@ const router = createRouter({
       path: '/user/history',
       name: 'parkingHistory',
       component: ParkingHistory,
+      beforeEnter: (to, from, next) => {
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        if (token && role === 'user') {
+          next();
+        } else {
+          next('/login');
+        }
+      }
+    },
+    {
+      path: '/user/profile',
+      name: 'userProfile',
+      component: UserProfile,
       beforeEnter: (to, from, next) => {
         const token = localStorage.getItem('token');
         const role = localStorage.getItem('role');

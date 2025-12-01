@@ -52,6 +52,39 @@ class UserProfile(Resource):
             'mobile': user.mobile,
             'vehicle_number': user.vehicle_number
         }, 200
+    
+    @jwt_required()
+    def put(self):
+        uid = int(get_jwt_identity())
+        user = db.session.scalar(db.select(User).where(User.id == uid))
+        
+        if not user:
+            return {"message": "User not found"}, 404
+        
+        data = request.get_json()
+        
+        if 'name' in data and data['name']:
+            user.name = data['name'].strip()
+        
+        if 'mobile' in data and data['mobile']:
+            new_mobile = data['mobile'].strip()
+            if new_mobile != user.mobile:
+                existing_user = db.session.scalar(
+                    db.select(User).where(User.mobile == new_mobile, User.id != uid)
+                )
+                if existing_user:
+                    return {"message": "Mobile number already in use"}, 409
+                user.mobile = new_mobile
+        
+        if 'vehicle_number' in data:
+            user.vehicle_number = data['vehicle_number'].strip().upper() if data['vehicle_number'] else None
+        
+        if 'password' in data and data['password']:
+            user.set_password(data['password'])
+        
+        db.session.commit()
+        
+        return {"message": "Profile updated successfully"}, 200
 
 class UserList(Resource):
     @jwt_required()

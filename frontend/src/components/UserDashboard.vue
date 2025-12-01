@@ -119,6 +119,7 @@ onMounted(async () => {
     <nav>
       <router-link to="/user">Dashboard</router-link> | 
       <router-link to="/user/history">Parking History</router-link> | 
+      <router-link to="/user/profile">Profile</router-link> | 
       <button @click="handleLogout">Logout</button>
     </nav>
     
