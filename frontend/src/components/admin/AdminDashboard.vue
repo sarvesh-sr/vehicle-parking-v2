@@ -2,10 +2,10 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
-import LineChart from './charts/LineChart.vue';
-import BarChart from './charts/BarChart.vue';
-import PieChart from './charts/PieChart.vue';
-import DoughnutChart from './charts/DoughnutChart.vue';
+import LineChart from '../charts/LineChart.vue';
+import BarChart from '../charts/BarChart.vue';
+import PieChart from '../charts/PieChart.vue';
+import DoughnutChart from '../charts/DoughnutChart.vue';
 
 const router = useRouter();
 

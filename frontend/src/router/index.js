@@ -1,17 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '../components/Login.vue'
-import Register from '../components/Register.vue'
-import AdminDashboard from '../components/AdminDashboard.vue'
-import UserDashboard from '../components/UserDashboard.vue'
-import ParkingManagement from '../components/ParkingManagement.vue'
-import UserManagement from '../components/UserManagement.vue'
-import AdminProfile from '../components/AdminProfile.vue'
-import EditUser from '../components/EditUser.vue'
-import EditParking from '../components/EditParking.vue'
-import SpotDetails from '../components/SpotDetails.vue'
-import ParkingHistory from '../components/ParkingHistory.vue'
-import AllBookings from '../components/AllBookings.vue'
-import UserProfile from '../components/UserProfile.vue'
+// Auth components
+import Login from '../components/auth/Login.vue'
+import Register from '../components/auth/Register.vue'
+// Admin components
+import AdminDashboard from '../components/admin/AdminDashboard.vue'
+import ParkingManagement from '../components/admin/ParkingManagement.vue'
+import UserManagement from '../components/admin/UserManagement.vue'
+import AdminProfile from '../components/admin/AdminProfile.vue'
+import EditUser from '../components/admin/EditUser.vue'
+import EditParking from '../components/admin/EditParking.vue'
+import AllBookings from '../components/admin/AllBookings.vue'
+// User components
+import UserDashboard from '../components/user/UserDashboard.vue'
+import ParkingHistory from '../components/user/ParkingHistory.vue'
+import UserProfile from '../components/user/UserProfile.vue'
+// Shared components
+import SpotDetails from '../components/shared/SpotDetails.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

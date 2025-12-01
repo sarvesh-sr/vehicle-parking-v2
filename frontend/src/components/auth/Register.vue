@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import apiClient from '../api';
+import apiClient from '../../services/api';
 
 const name = ref('');
 const email = ref('');

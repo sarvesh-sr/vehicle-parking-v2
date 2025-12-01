@@ -2,9 +2,9 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import apiClient from '../api';
-import LineChart from './charts/LineChart.vue';
-import BarChart from './charts/BarChart.vue';
+import apiClient from '../../services/api';
+import LineChart from '../charts/LineChart.vue';
+import BarChart from '../charts/BarChart.vue';
 
 const router = useRouter();
 const user = ref(null);
