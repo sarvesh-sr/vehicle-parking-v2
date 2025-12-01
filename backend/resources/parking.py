@@ -80,15 +80,35 @@ class ParkingLotDetail(Resource):
             'occupied': occupied_count,
             'available': lot.capacity - occupied_count,
 
-            'spots': [
+            'parking_spots': [
                 {
-                    'spot_id': spot.spot_id,
+                    'id': spot.id,
+                    'spot_id': spot.id,
                     'spot_number': spot.spot_number,
-                    'status': spot.status
+                    'status': spot.status,
+                    'booked_by': self._get_booking_info(spot)
                 }
                 for spot in lot.parking_spots
             ]
         }, 200
+    
+    def _get_booking_info(self, spot):
+        """Get booking information for a spot"""
+        if spot.status == 0:
+            return None
+        
+        # Find active booking for this spot
+        from models import Booking
+        active_booking = db.session.scalar(
+            db.select(Booking).where(
+                Booking.spot_id == spot.id,
+                Booking.status.in_([1, 2])
+            )
+        )
+        
+        if active_booking:
+            return f"{active_booking.user.name} ({active_booking.user.email})"
+        return "N/A"
     
     @jwt_required()
     def patch(self, lot_id):
