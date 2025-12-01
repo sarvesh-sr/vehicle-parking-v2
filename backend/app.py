@@ -10,11 +10,6 @@ from models import User
 
 def create_app():
     app = Flask(__name__)
-    
-    # CORS(app, resources={r"/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}})
-
-    cors.init_app(app, resources={r"/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}})
-    
 
     PROJECT_ROOT = Path(__file__).resolve().parent.parent
     DB_FILE = PROJECT_ROOT / "database" / "parking.db"
@@ -28,6 +23,9 @@ def create_app():
 
     db.init_app(app)
     jwt.init_app(app)
+    
+    # Initialize CORS
+    cors.init_app(app, resources={r"/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}})
 
     app.register_blueprint(api_bp, url_prefix='/api')
 

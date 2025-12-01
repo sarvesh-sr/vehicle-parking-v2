@@ -4,6 +4,7 @@
       <router-link to="/admin">Dashboard</router-link> | 
       <router-link to="/admin/parking">Parking</router-link> | 
       <router-link to="/admin/users">Users</router-link> | 
+      <router-link to="/admin/bookings">Bookings</router-link> | 
       <router-link to="/admin/profile">Profile</router-link> | 
       <button @click="handleLogout">Logout</button>
     </nav>
@@ -16,14 +17,14 @@
           <th>Spot ID</th>
           <th>Spot Number</th>
           <th>Status</th>
-          <th>Booked by (User ID)</th>
+          <th>Booked by (User Email)</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="spot in spots" :key="spot.spot_id">
+        <tr v-for="spot in spots" :key="spot.id">
           <td>{{ spot.id }}</td>
           <td>{{ spot.spot_number }}</td>
-          <td>{{ spot.status == 1 ? 'Booked' : 'Available' }}</td>
+          <td>{{ getStatusText(spot.status) }}</td>
           <td>{{ spot.booked_by || 'N/A' }}</td>
         </tr>
       </tbody>
@@ -68,6 +69,15 @@ export default {
       } catch (error) {
         console.error('Failed to fetch spots');
       }
+    },
+    
+    getStatusText(status) {
+      const statusMap = {
+        0: 'Available',
+        1: 'Reserved',
+        2: 'Occupied'
+      };
+      return statusMap[status] || 'Unknown';
     }
   }
 };

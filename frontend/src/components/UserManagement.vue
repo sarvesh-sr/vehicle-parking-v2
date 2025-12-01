@@ -4,6 +4,7 @@
       <router-link to="/admin">Dashboard</router-link> | 
       <router-link to="/admin/parking">Parking</router-link> | 
       <router-link to="/admin/users">Users</router-link> | 
+      <router-link to="/admin/bookings">Bookings</router-link> | 
       <router-link to="/admin/profile">Profile</router-link> | 
       <button @click="handleLogout">Logout</button>
     </nav>
