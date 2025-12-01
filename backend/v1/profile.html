@@ -1,0 +1,46 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<h1> Edit Profile </h1>
+
+<form method="POST">
+  <div>
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" value="{{ admin.name if admin.name else ''}}">
+  </div>
+  <div>
+    <label for="mobile">Mobile:</label>
+    <input type="text" id="mobile" name="mobile" value="{{ admin.mobile if admin.mobile else ''}}">
+  </div>
+  <div>
+    <label for="vehicle-number">Vehicle Number:</label>
+    <input type="text" id="vehicle-number" name="vehicle-number" value="{{ admin.vehicle_number if admin.vehicle_number else ''}}">
+  </div>
+  <div>
+    <label for="email">Email:</label>
+    <input type="text" id="email" name="email" value="{{ admin.email }}">
+  </div>
+  <div>
+    <label for="new-password">New Password:</label>
+    <input type="password" id="new-password" name="new-password" placeholder="Enter new password">
+  </div>
+  <button type="submit">Update Profile</button>
+</form>
+
+{% endblock %}
+
+{% block styles %}
+
+form {
+  display: flex;
+  flex-direction: column; 
+  gap: 10px;
+}
+
+form button {
+  width: auto;
+  align-self: start;
+}
+
+{% endblock %}

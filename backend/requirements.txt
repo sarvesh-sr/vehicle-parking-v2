@@ -1,0 +1,6 @@
+Flask
+Flask-JWT-Extended
+Flask-RESTful
+Flask-SQLAlchemy
+Flask-CORS
+python-dotenv
