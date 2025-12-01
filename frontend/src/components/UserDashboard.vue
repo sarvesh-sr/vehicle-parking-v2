@@ -29,7 +29,12 @@ const fetchCurrentBooking = async () => {
       currentBooking.value = response.data;
     }
   } catch (err) {
-    currentBooking.value = null;
+    if (err.response && err.response.status === 204) {
+      currentBooking.value = null;
+    } else {
+      console.error('Error fetching current booking:', err);
+      currentBooking.value = null;
+    }
   }
 };
 
@@ -83,8 +88,15 @@ const releaseSpot = async () => {
   }
   
   try {
-    await apiClient.post(`/bookings/${currentBooking.value.id}/release`);
-    alert('Spot released successfully!');
+    const response = await apiClient.post(`/bookings/${currentBooking.value.id}/release`);
+    const { duration_hours, total_cost, hourly_rate } = response.data;
+    
+    let message = 'Spot released successfully!';
+    if (duration_hours && total_cost) {
+      message += `\n\nParking Summary:\nDuration: ${duration_hours} hours\nRate: ₹${hourly_rate}/hour\nTotal Cost: ₹${total_cost.toFixed(2)}`;
+    }
+    
+    alert(message);
     currentBooking.value = null;
     await fetchParkingLots();
   } catch (err) {
@@ -141,12 +153,19 @@ onMounted(async () => {
         <h2>Current Booking</h2>
         <p><strong>Parking Lot:</strong> {{ currentBooking.parking_lot_name }}</p>
         <p><strong>Spot Number:</strong> {{ currentBooking.spot_number }}</p>
+        <p><strong>Hourly Rate:</strong> ₹{{ currentBooking.hourly_rate }}</p>
         <p><strong>Status:</strong> {{ currentBooking.status_text }}</p>
         <p><strong>Reserved At:</strong> {{ formatToIST(currentBooking.reserved_at) }}</p>
         <p v-if="currentBooking.occupied_at"><strong>Occupied At:</strong> {{ formatToIST(currentBooking.occupied_at) }}</p>
+        <p v-if="currentBooking.duration_hours"><strong>Duration:</strong> {{ currentBooking.duration_hours }} hours</p>
+        <p v-if="currentBooking.estimated_cost"><strong>Estimated Cost:</strong> ₹{{ currentBooking.estimated_cost.toFixed(2) }}</p>
         
-        <button v-if="currentBooking.status === 1" @click="occupySpot">Occupy Spot</button>
-        <button v-if="currentBooking.status === 2" @click="releaseSpot" style="color: red;">Release Spot</button>
+        <div style="margin-top: 15px;">
+          <button v-if="currentBooking.status === 1" @click="occupySpot" style="margin-right: 10px;">Occupy Spot</button>
+          <button v-if="currentBooking.status === 1 || currentBooking.status === 2" @click="releaseSpot" style="background-color: #f44336; color: white;">
+            {{ currentBooking.status === 1 ? 'Cancel Reservation' : 'Release Spot' }}
+          </button>
+        </div>
       </div>
       
       <div v-else>

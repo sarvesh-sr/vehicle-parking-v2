@@ -27,6 +27,8 @@
             <th>Reserved At</th>
             <th>Occupied At</th>
             <th>Released At</th>
+            <th>Duration (hrs)</th>
+            <th>Cost (₹)</th>
           </tr>
         </thead>
         <tbody>
@@ -41,6 +43,8 @@
             <td>{{ formatToIST(booking.reserved_at) }}</td>
             <td>{{ formatToIST(booking.occupied_at) }}</td>
             <td>{{ formatToIST(booking.released_at) }}</td>
+            <td>{{ booking.duration_hours !== null && booking.duration_hours !== undefined ? booking.duration_hours : '-' }}</td>
+            <td>{{ booking.cost ? '₹' + parseFloat(booking.cost).toFixed(2) : '-' }}</td>
           </tr>
         </tbody>
       </table>

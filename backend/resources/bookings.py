@@ -20,6 +20,34 @@ def convert_to_ist(utc_dt):
     return ist_dt.isoformat()
 
 
+def calculate_duration_and_cost(booking):
+    """Calculate parking duration in hours and total cost"""
+    if not booking.start_time or not booking.end_time:
+        return None, None
+    
+    # Ensure both datetimes are timezone-aware
+    start_time = booking.start_time
+    end_time = booking.end_time
+    
+    if start_time.tzinfo is None:
+        start_time = start_time.replace(tzinfo=timezone.utc)
+    if end_time.tzinfo is None:
+        end_time = end_time.replace(tzinfo=timezone.utc)
+    
+    duration_seconds = (end_time - start_time).total_seconds()
+    duration_hours = duration_seconds / 3600 
+    
+    hourly_rate = float(booking.spot.parking_lot.hourly_rate)
+    
+    # Calculate total cost: minimum 1 hour charge, then proportional after that
+    if duration_hours <= 1:
+        total_cost = hourly_rate
+    else:
+        total_cost = hourly_rate + ((duration_hours - 1) * hourly_rate)
+    
+    return duration_hours, total_cost
+
+
 
 class BookingReserve(Resource):
     @jwt_required()
@@ -39,12 +67,10 @@ class BookingReserve(Resource):
         if active_booking:
             return {"message": "You already have an active booking"}, 400
         
-        # Get user vehicle number
         user = db.session.scalar(db.select(User).where(User.id == user_id))
         if not user.vehicle_number:
             return {"message": "Please add vehicle number to your profile first"}, 400
         
-        # Find first available spot
         available_spot = db.session.scalar(
             db.select(ParkingSpot).where(
                 ParkingSpot.lot_id == lot_id,
@@ -88,15 +114,38 @@ class BookingCurrent(Resource):
         
         status_map = {1: "Reserved", 2: "Occupied", 3: "Released"}
         
+        duration_hours = None
+        estimated_cost = None
+        if booking.start_time and booking.status == 2:
+            now_utc = datetime.now(timezone.utc)
+            start_time = booking.start_time
+            
+            # If start_time is naive, make it timezone-aware
+            if start_time.tzinfo is None:
+                start_time = start_time.replace(tzinfo=timezone.utc)
+            
+            duration_seconds = (now_utc - start_time).total_seconds()
+            duration_hours = round(duration_seconds / 3600, 2)
+            
+            hourly_rate = float(booking.spot.parking_lot.hourly_rate)
+            
+            if duration_hours <= 1:
+                estimated_cost = hourly_rate
+            else:
+                estimated_cost = hourly_rate + ((duration_hours - 1) * hourly_rate)
+        
         return {
             "id": booking.id,
             "parking_lot_name": booking.spot.parking_lot.name,
             "spot_number": booking.spot.spot_number,
+            "hourly_rate": float(booking.spot.parking_lot.hourly_rate),
             "status": booking.status,
             "status_text": status_map.get(booking.status, "Unknown"),
             "reserved_at": convert_to_ist(booking.booking_time),
             "occupied_at": convert_to_ist(booking.start_time),
-            "released_at": convert_to_ist(booking.end_time)
+            "released_at": convert_to_ist(booking.end_time),
+            "duration_hours": duration_hours,
+            "estimated_cost": estimated_cost
         }, 200
 
 
@@ -149,9 +198,22 @@ class BookingRelease(Resource):
         booking.end_time = datetime.now(timezone.utc)
         booking.spot.status = 0  # Free the spot
         
+        duration_hours = None
+        total_cost = None
+        
+        if booking.start_time:
+            duration_hours, total_cost = calculate_duration_and_cost(booking)
+            if total_cost is not None:
+                booking.cost = total_cost
+        
         db.session.commit()
         
-        return {"message": "Spot released successfully"}, 200
+        return {
+            "message": "Spot released successfully",
+            "duration_hours": round(duration_hours, 2) if duration_hours else 0,
+            "total_cost": float(total_cost) if total_cost else 0,
+            "hourly_rate": float(booking.spot.parking_lot.hourly_rate)
+        }, 200
 
 
 class BookingHistory(Resource):
@@ -167,19 +229,25 @@ class BookingHistory(Resource):
         
         status_map = {1: "Reserved", 2: "Occupied", 3: "Released"}
         
-        return [
-            {
+        result = []
+        for booking in bookings:
+            duration_hours, total_cost = calculate_duration_and_cost(booking)
+            
+            result.append({
                 "id": booking.id,
                 "parking_lot_name": booking.spot.parking_lot.name,
                 "spot_number": booking.spot.spot_number,
+                "hourly_rate": float(booking.spot.parking_lot.hourly_rate),
                 "status": booking.status,
                 "status_text": status_map.get(booking.status, "Unknown"),
                 "reserved_at": convert_to_ist(booking.booking_time),
                 "occupied_at": convert_to_ist(booking.start_time),
-                "released_at": convert_to_ist(booking.end_time)
-            }
-            for booking in bookings
-        ], 200
+                "released_at": convert_to_ist(booking.end_time),
+                "duration_hours": round(duration_hours, 2) if duration_hours else None,
+                "cost": float(booking.cost) if booking.cost else (float(total_cost) if total_cost else None)
+            })
+        
+        return result, 200
 
 
 class BookingAll(Resource):
@@ -199,20 +267,26 @@ class BookingAll(Resource):
         
         status_map = {0: "Cancelled", 1: "Reserved", 2: "Occupied", 3: "Released"}
         
-        return [
-            {
+        result = []
+        for booking in bookings:
+            duration_hours, total_cost = calculate_duration_and_cost(booking)
+            
+            result.append({
                 "id": booking.id,
                 "user_name": booking.user.name,
                 "user_email": booking.user.email,
                 "parking_lot_name": booking.spot.parking_lot.name,
                 "spot_number": booking.spot.spot_number,
                 "vehicle_number": booking.vehicle_number,
+                "hourly_rate": float(booking.spot.parking_lot.hourly_rate),
                 "status": booking.status,
                 "status_text": status_map.get(booking.status, "Unknown"),
                 "reserved_at": convert_to_ist(booking.booking_time),
                 "occupied_at": convert_to_ist(booking.start_time),
-                "released_at": convert_to_ist(booking.end_time)
-            }
-            for booking in bookings
-        ], 200
+                "released_at": convert_to_ist(booking.end_time),
+                "duration_hours": round(duration_hours, 2) if duration_hours else None,
+                "cost": float(booking.cost) if booking.cost else (float(total_cost) if total_cost else None)
+            })
+        
+        return result, 200
 
